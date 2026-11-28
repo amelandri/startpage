@@ -420,7 +420,13 @@ main {
 .year-line .span { stroke: var(--mk); stroke-width: 1; }
 .year-line .overlap line { stroke-width: 1; }  /* tratto della linea coperto dal periodo */
 .year-line .brace { fill: none; stroke: var(--mk); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
-.year-line .brace-label { fill: var(--mk); font-family: var(--sans); font-size: 11px; text-anchor: middle; }
+.year-line .brace-label {
+  fill: var(--mk); font-family: var(--sans); font-size: 11px; text-anchor: middle;
+  /* contorno nel colore di sfondo, dipinto sotto il riempimento: gli steli degli
+     spilli che passano dietro la descrizione sembrano interrotti */
+  stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke;
+  pointer-events: none;
+}
 .year-line .marker { cursor: default; }
 .year-line .marker .hit { fill: transparent; }
 /* Numeri ai due capi della linea, sulla stessa riga */

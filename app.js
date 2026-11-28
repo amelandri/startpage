@@ -455,6 +455,9 @@
     });
     // 3) disegno
     let out = "";
+    // descrizioni dei periodi: disegnate alla fine, sopra steli e parentesi, con un
+    // contorno nel colore di sfondo (.brace-label) che interrompe le linee sotto il testo
+    let labels = "";
     items.forEach(({ mk, x0, x1, range, lane, tip }) => {
       // niente <title>: il tooltip nativo compare in ritardo; gli spilli hanno data-tip
       // (vedi showYearTip), i periodi nessun tooltip perché la descrizione è già visibile
@@ -472,7 +475,8 @@
                  ? `<line class="flag-stem" x1="${xm}" y1="4.5" x2="${xm}" y2="${yTip - 3}"/>` +
                    `<circle class="flag" cx="${xm}" cy="${yTip - 2.5}" r="3"/>`
                  : `<path class="brace" d="${bracePath(xa, xb, 12 + off, 5)}"/>`) +
-               `<text class="brace-label" x="${xm}" y="${36 + off}">${escapeXml(mk.label)}</text></g>`;
+               `</g>`;
+        labels += `<text class="brace-label" style="--mk: ${markerColor(mk.color)}" x="${xm}" y="${36 + off}">${escapeXml(mk.label)}</text>`;
       } else {
         // giorno singolo: spillo con un cerchio in cima, stelo di 11 px
         const stem = 11;
@@ -495,7 +499,7 @@
                `<line x1="${s0}" y1="4.5" x2="${s1}" y2="4.5" style="stroke: ${markerColor(b.mk.color)}" stroke-dasharray="3 3" stroke-dashoffset="3"/>` +
                `</g>`;
       }
-    return out;
+    return out + labels;
   }
 
   // Tooltip degli spilli: compare subito al passaggio del mouse, sopra lo spillo,

@@ -7,7 +7,7 @@
       name: "Italiano", title: "Home", prefs: "Preferenze", links: "Collegamenti",
       searchOn: "Cerca su {0}", calPrev: "Mese precedente", calNext: "Mese successivo", calToday: "Oggi", noHolidays: "Nessuna festività",
       sun: "Alba {0} · tramonto {1}", year: "{0} giorni trascorsi · {1} rimanenti", yearAria: "Avanzamento dell'anno", zoomIn: "Mostra da oggi a fine anno", zoomOut: "Mostra tutto l'anno",
-      left: ["{0}g ({1} lavorativo)", "{0}g ({1} lavorativi)"], daysAgo: ["{0} giorno fa", "{0} giorni fa"], today: "oggi",
+      daysAgo: ["{0} giorno fa", "{0} giorni fa"], today: "oggi",
       holidays: { newYear: "Capodanno", epiphany: "Epifania", liberation: "Festa della Liberazione",
         labour: "Festa dei Lavoratori", republic: "Festa della Repubblica", assumption: "Ferragosto",
         francis: "San Francesco d'Assisi", allSaints: "Ognissanti", immaculate: "Immacolata Concezione",
@@ -17,7 +17,7 @@
       name: "English", title: "Home", prefs: "Preferences", links: "Links",
       searchOn: "Search {0}", calPrev: "Previous month", calNext: "Next month", calToday: "Today", noHolidays: "No holidays",
       sun: "Sunrise {0} · sunset {1}", year: "{0} days passed · {1} left", yearAria: "Year progress", zoomIn: "Show from today to year end", zoomOut: "Show the whole year",
-      left: ["{0}d ({1} working day)", "{0}d ({1} working days)"], daysAgo: ["{0} day ago", "{0} days ago"], today: "today",
+      daysAgo: ["{0} day ago", "{0} days ago"], today: "today",
       holidays: { newYear: "New Year's Day", epiphany: "Epiphany", liberation: "Liberation Day",
         labour: "Labour Day", republic: "Republic Day", assumption: "Assumption Day",
         francis: "St Francis of Assisi", allSaints: "All Saints' Day", immaculate: "Immaculate Conception",
@@ -27,7 +27,7 @@
       name: "Français", title: "Accueil", prefs: "Préférences", links: "Liens",
       searchOn: "Rechercher sur {0}", calPrev: "Mois précédent", calNext: "Mois suivant", calToday: "Aujourd'hui", noHolidays: "Aucun jour férié",
       sun: "Lever {0} · coucher {1}", year: "{0} jours écoulés · {1} restants", yearAria: "Avancement de l'année", zoomIn: "Afficher d'aujourd'hui à la fin de l'année", zoomOut: "Afficher toute l'année",
-      left: ["{0}j ({1} jour ouvré)", "{0}j ({1} jours ouvrés)"], daysAgo: ["il y a {0} jour", "il y a {0} jours"], today: "aujourd'hui",
+      daysAgo: ["il y a {0} jour", "il y a {0} jours"], today: "aujourd'hui",
       holidays: { newYear: "Jour de l'An", epiphany: "Épiphanie", liberation: "Fête de la Libération",
         labour: "Fête du Travail", republic: "Fête de la République", assumption: "Assomption",
         francis: "Saint François d'Assise", allSaints: "Toussaint", immaculate: "Immaculée Conception",
@@ -37,7 +37,7 @@
       name: "Deutsch", title: "Startseite", prefs: "Einstellungen", links: "Links",
       searchOn: "Auf {0} suchen", calPrev: "Vorheriger Monat", calNext: "Nächster Monat", calToday: "Heute", noHolidays: "Keine Feiertage",
       sun: "Sonnenaufgang {0} · Sonnenuntergang {1}", year: "{0} Tage vergangen · {1} übrig", yearAria: "Jahresfortschritt", zoomIn: "Von heute bis Jahresende anzeigen", zoomOut: "Ganzes Jahr anzeigen",
-      left: ["{0}T ({1} Arbeitstag)", "{0}T ({1} Arbeitstage)"], daysAgo: ["vor {0} Tag", "vor {0} Tagen"], today: "heute",
+      daysAgo: ["vor {0} Tag", "vor {0} Tagen"], today: "heute",
       holidays: { newYear: "Neujahr", epiphany: "Heilige Drei Könige", liberation: "Tag der Befreiung",
         labour: "Tag der Arbeit", republic: "Tag der Republik", assumption: "Mariä Himmelfahrt",
         francis: "Franz von Assisi", allSaints: "Allerheiligen", immaculate: "Mariä Empfängnis",
@@ -47,7 +47,7 @@
       name: "Español", title: "Inicio", prefs: "Preferencias", links: "Enlaces",
       searchOn: "Buscar en {0}", calPrev: "Mes anterior", calNext: "Mes siguiente", calToday: "Hoy", noHolidays: "Sin festivos",
       sun: "Amanecer {0} · atardecer {1}", year: "{0} días pasados · {1} restantes", yearAria: "Progreso del año", zoomIn: "Mostrar de hoy a fin de año", zoomOut: "Mostrar todo el año",
-      left: ["{0}d ({1} día laborable)", "{0}d ({1} días laborables)"], daysAgo: ["hace {0} día", "hace {0} días"], today: "hoy",
+      daysAgo: ["hace {0} día", "hace {0} días"], today: "hoy",
       holidays: { newYear: "Año Nuevo", epiphany: "Epifanía", liberation: "Día de la Liberación",
         labour: "Día del Trabajo", republic: "Día de la República", assumption: "Asunción",
         francis: "San Francisco de Asís", allSaints: "Todos los Santos", immaculate: "Inmaculada Concepción",
@@ -390,31 +390,22 @@
            `L${xb - r} ${top + h} Q${xb} ${top + h} ${xb} ${top}`;
   }
 
-  // Testo del tooltip di uno spillo: "08/12 Nome 20g (12 lavorativi)": data (giorno/mese
-  // nell'ordine della lingua), nome, giorni mancanti e quanti di questi sono lavorativi.
-  // I giorni lavorativi sono quelli tra oggi e il marcatore (esclusi entrambi),
-  // dal lunedì al venerdì e senza festività. Per oggi e le date passate: "oggi",
-  // "N giorni fa". Per i periodi (tooltip dei calendari) la data è "08/12–12/12"
-  // e quelli in corso valgono "oggi". Sulla linea dell'anno i periodi non hanno tooltip.
-  const isWorkday = d => d.getDay() % 6 !== 0 && !holidays(d.getFullYear())[key(d)];
+  // Testo del tooltip di uno spillo: "08/12 Nome" (data giorno/mese nell'ordine della
+  // lingua); per i periodi (tooltip dei calendari) "08/12–12/12 Nome". Si aggiunge "oggi"
+  // per il giorno corrente o un periodo in corso, "N giorni fa" per le date passate;
+  // per quelle future nessuna indicazione. Sulla linea dell'anno i periodi non hanno tooltip.
   // forme [singolare, plurale]: sceglie in base a n, poi sostituisce i segnaposto con args
   const plural = (forms, n, ...args) =>
     fmtText(forms[new Intl.PluralRules(LOCALE).select(n) === "one" ? 0 : 1], ...(args.length ? args : [n]));
   function markerTip(label, start, end) {
     const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const days = (a, b) => Math.round((b - a) / 86400000);  // arrotonda: gestisce l'ora legale
-    const diff = days(today, start);
-    let when;
-    if (diff > 0) {
-      let work = 0;
-      for (let d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1); d < start; d.setDate(d.getDate() + 1))
-        if (isWorkday(d)) work++;
-      when = plural(T.left, work, diff, work);  // "20g (12 lavorativi)": singolare/plurale sui lavorativi
-    } else if (diff === 0 || end >= today) when = T.today;  // oggi, o periodo in corso
-    else when = plural(T.daysAgo, days(end, today));
+    const when = start > today ? ""
+      : end >= today ? T.today                              // oggi, o periodo in corso
+      : plural(T.daysAgo, days(end, today));
     const dm = d => d.toLocaleDateString(LOCALE, { day: "2-digit", month: "2-digit" });  // "08/12"
     const date = +end === +start ? dm(start) : `${dm(start)}–${dm(end)}`;
-    return `${date} ${label} ${when}`;
+    return when ? `${date} ${label} ${when}` : `${date} ${label}`;
   }
 
   // larghezza in px della descrizione di un periodo (.brace-label: 11 px, font --sans)

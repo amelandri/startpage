@@ -181,33 +181,43 @@ main {
 
 /* ---------- Calendari ---------- */
 .calendars {
+  position: relative;  /* riferimento per il pallino di oggi */
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
-/* pulsanti per scorrere i mesi ai due lati; al centro il pallino per tornare al mese
-   corrente, che compare solo quando ci si è spostati */
-.cal-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; }
-.cal-btn {
-  height: 32px; min-width: 32px; padding: 0 8px;
-  display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--border); border-radius: 8px;
-  background: var(--surface); color: var(--text-2);
-  font: inherit; font-size: 13px; cursor: pointer;
+/* Frecce per scorrere i mesi: dentro i box, nel margine sinistro del primo mese e
+   destro del secondo, a metà delle sei righe (top calcolato in renderCalendars).
+   Senza sfondo né bordo. */
+.cal-arrow {
+  position: absolute; transform: translateY(-50%);
+  width: 20px; height: 44px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; background: none; color: var(--text-3); cursor: pointer;
+  border-radius: 6px;
 }
-.cal-btn:hover { color: var(--text); }
-.cal-btn:focus-visible { outline: 2px solid var(--today); outline-offset: 2px; }
-.cal-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-/* pulsante grande quanto le frecce, ma disegnato solo come pallino, nel colore di oggi
-   (lo stesso del cerchio nel calendario e del pallino sulla linea dell'anno) */
-.cal-btn.cal-today { border: 0; background: none; padding: 0; }
-.cal-btn.cal-today[hidden] { display: none; }  /* display di .cal-btn annullerebbe hidden */
+.cal-arrow.prev { left: 5px; }   /* un po' staccate dal bordo del box */
+.cal-arrow.next { right: 5px; }
+.cal-arrow:hover { color: var(--text); }
+.cal-arrow:focus-visible { outline: 2px solid var(--today); outline-offset: -2px; }
+.cal-arrow svg { width: 13px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+/* Pallino per tornare al mese corrente, nel colore di oggi: tra i due box, alla stessa
+   altezza delle frecce (--nav-y, da renderCalendars). C'è solo quando ci si è spostati.
+   Con i calendari uno sotto l'altro (sotto 900 px) va sotto, centrato. */
+.cal-today {
+  position: absolute; left: 50%; top: var(--nav-y, 50%); transform: translate(-50%, -50%);
+  width: 24px; height: 24px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; background: none; cursor: pointer; border-radius: 50%;
+}
+.cal-today:focus-visible { outline: 2px solid var(--today); outline-offset: 2px; }
 .cal-today::before {
   content: ""; width: 12px; height: 12px; border-radius: 50%;
   background: var(--today);
 }
 .cal-today:hover::before { box-shadow: 0 0 0 4px color-mix(in srgb, var(--today) 30%, transparent); }
 .cal {
+  position: relative;  /* riferimento per le frecce */
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 20px 20px 16px;
@@ -215,10 +225,17 @@ main {
   display: flex; flex-direction: column;
 }
 .cal.current .cal-head h2 { color: var(--holiday); }
+/* intestazione sulle stesse 7 colonne dei giorni: il nome del mese occupa le prime sei,
+   l'anno è centrato sopra la colonna della domenica, allineato ai numeri dei giorni */
 .cal-head {
-  display: flex; align-items: baseline; justify-content: space-between;
+  display: grid; grid-template-columns: repeat(7, 1fr); align-items: baseline;
   margin-bottom: 14px;
 }
+/* il nome del mese parte dove iniziano i numeri della prima colonna (centrati nella
+   colonna): mezza colonna (100% / 12 dell'area di sei colonne) meno mezzo numero di due
+   cifre (circa 17 px a 14 px). In proporzione, quindi vale a ogni larghezza */
+.cal-head h2 { grid-column: 1 / 7; padding-left: calc(100% / 12 - 8.5px); }
+.cal-head .year { grid-column: 7; text-align: center; }
 .cal-head h2 {
   font-family: var(--serif);
   font-weight: 400;
@@ -229,7 +246,7 @@ main {
 .cal-head .year { font-size: 12px; color: var(--text-3); }
 .grid {
   display: grid;
-  grid-template-columns: 28px repeat(7, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   row-gap: 2px;
   margin-bottom: 14px;
   text-align: center;
@@ -240,11 +257,6 @@ main {
   color: var(--text-3);
   padding-bottom: 8px;
   text-transform: lowercase;
-}
-.grid .wk {
-  font-size: 10px;
-  color: var(--text-4);
-  display: flex; align-items: center; justify-content: center;
 }
 .day {
   height: 34px;
@@ -643,5 +655,6 @@ main {
   .sun { display: none; }
   main { padding: 0 16px 40px; }
   .calendars { grid-template-columns: 1fr; }
+  .cal-today { position: static; transform: none; justify-self: center; }  /* sotto i box */
   .hero h1 { font-size: 34px; }
 }

@@ -80,12 +80,6 @@
     const gear = document.getElementById("open-prefs");
     gear.setAttribute("aria-label", T.prefs);
     gear.title = T.prefs;
-    // navigazione dei calendari
-    [["cal-prev", T.calPrev], ["cal-next", T.calNext], ["cal-today", T.calToday]].forEach(([id, t]) => {
-      const b = document.getElementById(id);
-      b.setAttribute("aria-label", t);
-      b.title = t;
-    });
   }
 
   // ---------- Festività italiane ----------
@@ -126,13 +120,6 @@
   const holidayName = d => { const id = holidays(d.getFullYear())[key(d)]; return id && T.holidays[id]; };
 
   // ---------- Utility ----------
-  function isoWeek(date) {
-    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-    const day = d.getUTCDay() || 7;
-    d.setUTCDate(d.getUTCDate() + 4 - day);
-    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-    return Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
-  }
   function dayOfYear(date) {
     const start = new Date(date.getFullYear(), 0, 1);
     return Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate()) - start) / 86400000) + 1;
@@ -235,7 +222,7 @@
     const monthName = first.toLocaleDateString(LOCALE, { month: "long" });
 
     let html = `<div class="cal-head"><h2>${monthName}</h2><span class="year">${year}</span></div>`;
-    html += `<div class="grid"><div class="dow"></div>` + DOW.map(d => `<div class="dow">${d}</div>`).join("");
+    html += `<div class="grid">` + DOW.map(d => `<div class="dow">${d}</div>`).join("");
 
     const monthHolidays = [];
     // marcatori del mese: i periodi hanno una corsia (0, 1, …) perché le barre
@@ -256,7 +243,6 @@
     occ.forEach(o => { o.tip = escapeXml(markerTip(o.mk.label, o.start, o.end)); });
     const cursor = new Date(start);
     for (let w = 0; w < weeks; w++) {
-      html += `<div class="wk">${isoWeek(cursor)}</div>`;
       for (let i = 0; i < 7; i++) {
         const classes = ["day"];
         const out = cursor.getMonth() !== month;
@@ -322,11 +308,37 @@
     const box = document.getElementById("calendars");
     box.innerHTML = "";
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    // Pulsanti di navigazione, creati con i calendari (clic gestiti con la delega qui sotto):
+    // frecce dentro i box, ‹ a sinistra del primo mese e › a destra del secondo (alte e
+    // strette); pallino per tornare al mese corrente, tra i due box, solo se ci si è spostati
+    const navButton = (cls, label, inner) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = cls;
+      b.setAttribute("aria-label", label);
+      b.title = label;
+      b.innerHTML = inner;
+      return b;
+    };
+    const ARROWS = [["prev", -1, T.calPrev, "M10 2L3 12l7 10"], ["next", 1, T.calNext, "M3 2l7 10l-7 10"]];
+    let navY = 0;
     [0, 1].forEach(i => {
       const m = new Date(now.getFullYear(), now.getMonth() + calOffset + i, 1);
-      box.appendChild(monthCalendar(m.getFullYear(), m.getMonth(), today, calOffset + i === 0));
+      const cal = monthCalendar(m.getFullYear(), m.getMonth(), today, calOffset + i === 0);
+      const [side, delta, label, path] = ARROWS[i];
+      const b = navButton("cal-arrow " + side, label, `<svg viewBox="0 0 13 24" aria-hidden="true"><path d="${path}"/></svg>`);
+      b.dataset.delta = delta;
+      cal.appendChild(b);
+      box.appendChild(cal);
+      // a metà altezza delle sei righe, cioè tra la 3ª e la 4ª: il punto è il bordo
+      // superiore della 4ª riga (il suo primo giorno), meno metà dello spazio tra le righe
+      const row4 = cal.querySelectorAll(".grid .day")[21];
+      const y = row4.offsetTop - parseFloat(getComputedStyle(cal.querySelector(".grid")).rowGap || 0) / 2;
+      b.style.top = y + "px";
+      if (i === 0) navY = cal.offsetTop + y;  // stessa altezza per il pallino, rispetto a #calendars
     });
-    document.getElementById("cal-today").hidden = calOffset === 0;
+    if (calOffset !== 0) box.appendChild(navButton("cal-today", T.calToday, ""));
+    box.style.setProperty("--nav-y", navY + "px");
     centerTodayCircle();
   }
   function moveCalendars(delta) {
@@ -335,9 +347,15 @@
     renderCalendars(now);
     if (viewYear(now) !== y) renderYear(now);  // cambio d'anno: anche la linea
   }
-  document.getElementById("cal-prev").addEventListener("click", () => moveCalendars(-1));
-  document.getElementById("cal-next").addEventListener("click", () => moveCalendars(1));
-  document.getElementById("cal-today").addEventListener("click", () => moveCalendars(0));
+  document.getElementById("calendars").addEventListener("click", e => {
+    if (e.target.closest(".cal-today")) { moveCalendars(0); return; }
+    const b = e.target.closest(".cal-arrow");
+    if (b) {
+      moveCalendars(+b.dataset.delta);
+      // il pulsante è stato ricreato: con la tastiera (detail 0) rimette il focus sul nuovo
+      if (e.detail === 0) document.querySelector(".cal-arrow." + b.classList[1]).focus({ preventScroll: true });
+    }
+  });
 
   // ---------- Avanzamento dell'anno ----------
   // Tavolozza dei marcatori: colori medi, leggibili sia sul tema chiaro sia sullo scuro

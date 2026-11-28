@@ -261,16 +261,17 @@ main {
   position: relative;
   isolation: isolate;
   color: #fff;
-  width: 30px; height: 30px;
+  width: 28px; height: 22px;
   display: inline-flex; align-items: center; justify-content: center;
   font-weight: 600;
 }
-/* Il cerchio è disegnato a parte e spostato in verticale (--today-dy, calcolato in JS)
-   per centrarlo sul disegno delle cifre e non sul riquadro del testo */
+/* Il rettangolo arrotondato è disegnato a parte e spostato in verticale (--today-dy,
+   calcolato in JS) per centrarlo sul disegno delle cifre e non sul riquadro del testo.
+   È basso (22 px) per lasciare sotto lo spazio a linee e pallini dei marcatori */
 .day.today span::before {
   content: "";
   position: absolute; inset: 0;
-  border-radius: 50%;
+  border-radius: 6px;
   background: var(--today);
   transform: translateY(var(--today-dy, 0px));
   z-index: -1;
@@ -283,14 +284,18 @@ main {
 .cal-dot::before, .cal-bar::before { content: ""; position: absolute; background: var(--mk); }
 .cal-bar {
   left: 0; right: 0; height: 7px;
-  bottom: calc(-1px + var(--lane) * 3px);
+  bottom: calc(-2.5px - var(--lane) * 3px);  /* linea a 0–2 px dal fondo; le corsie scendono */
 }
 .cal-bar::before { left: 0; right: 0; top: 2.5px; height: 2px; }
+/* periodi sovrapposti: linee da 1 px a passo di 2 px, la prima un po' più in alto
+   (2–3 px dal fondo), così tre corsie stanno nella cella e nello spazio tra le righe */
+.cal-bar.thin { bottom: calc(-1px - var(--lane) * 2px); }
+.cal-bar.thin::before { top: 3px; height: 1px; }
 .cal-bar.s::before { left: 22%; border-top-left-radius: 1px; border-bottom-left-radius: 1px; }
 .cal-bar.e::before { right: 22%; border-top-right-radius: 1px; border-bottom-right-radius: 1px; }
 .cal-dot {
   z-index: 1;
-  left: 50%; bottom: -1px; width: 11px; height: 11px; margin-left: -5.5px;
+  left: 50%; bottom: -4.5px; width: 11px; height: 11px; margin-left: -5.5px;
 }
 .cal-dot::before { inset: 3px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--surface); }
 

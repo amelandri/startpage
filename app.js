@@ -249,6 +249,10 @@
       lanesEnd[lane] = o.end;
       o.lane = lane;
     });
+    // i periodi che si sovrappongono a un altro hanno linee sottili (1 px), così
+    // più corsie stanno nello spazio sotto il numero
+    const ranges = occ.filter(o => +o.end !== +o.start);
+    ranges.forEach(o => { o.thin = ranges.some(p => p !== o && p.start <= o.end && o.start <= p.end); });
     occ.forEach(o => { o.tip = escapeXml(markerTip(o.mk.label, o.start, o.end)); });
     const cursor = new Date(start);
     for (let w = 0; w < weeks; w++) {
@@ -269,7 +273,7 @@
           if (cursor < o.start || cursor > o.end) return;
           const st = `style="--mk: ${markerColor(o.mk.color)}` + (o.lane ? `; --lane: ${o.lane}"` : `"`);
           if (+o.end === +o.start) marks += `<i class="cal-dot" ${st} data-tip="${o.tip}"></i>`;
-          else marks += `<i class="cal-bar${sameDay(cursor, o.start) ? " s" : ""}${sameDay(cursor, o.end) ? " e" : ""}" ${st} data-tip="${o.tip}"></i>`;
+          else marks += `<i class="cal-bar${o.thin ? " thin" : ""}${sameDay(cursor, o.start) ? " s" : ""}${sameDay(cursor, o.end) ? " e" : ""}" ${st} data-tip="${o.tip}"></i>`;
         });
         const title = h ? ` title="${escapeXml(h)}"` : "";
         html += `<div class="${classes.join(" ")}"${title}><span>${cursor.getDate()}</span>${marks}</div>`;
@@ -283,7 +287,7 @@
     el.innerHTML = html;
     return el;
   }
-  // Calcola di quanto spostare il cerchio di oggi perché sia centrato sulle cifre:
+  // Calcola di quanto spostare lo sfondo di oggi (rettangolo arrotondato) perché sia centrato sulle cifre:
   // le cifre non hanno discendenti, quindi il loro centro visivo non coincide con
   // il centro del riquadro del testo. La misura usa il font effettivo del sistema.
   function centerTodayCircle() {
@@ -413,6 +417,14 @@
     return `${date} ${label} ${when}`;
   }
 
+  // larghezza in px della descrizione di un periodo (.brace-label: 11 px, font --sans)
+  let labelCtx = null;
+  function labelWidth(text) {
+    if (!labelCtx) labelCtx = document.createElement("canvas").getContext("2d");
+    labelCtx.font = "11px " + (getComputedStyle(document.documentElement).getPropertyValue("--sans").trim() || "sans-serif");
+    return labelCtx.measureText(text).width;
+  }
+
   // larghezza minima (px) di un periodo per disegnarlo con la graffa; sotto la graffa
   // diventa uno spillo rivolto verso il basso (corsia ed etichetta restano le stesse)
   const BRACE_MIN_PX = 40;
@@ -432,13 +444,22 @@
       const range = +end !== +start;
       items.push({ mk, x0, x1, range, lane: 0, tip: range ? "" : markerTip(mk.label, start, end) });
     });
-    // 2) periodi sovrapposti: quello che inizia dopo scende di una "corsia"
-    //    (14 px: abbastanza perché anche le descrizioni non si accavallino)
-    const LANE = 14, lanesEnd = [];
-    items.filter(it => it.range).sort((p, q) => p.x0 - q.x0 || p.x1 - q.x1).forEach(it => {
-      let lane = lanesEnd.findIndex(endX => endX < it.x0);
+    // 2) periodi che si toccano: quello che inizia dopo scende di una "corsia" (32 px:
+    //    parentesi più descrizione, così una corsia non taglia la descrizione di quella sopra).
+    //    Conta l'ingombro in px della parentesi o della descrizione, se è più larga
+    //    (misurata con il font della pagina), più LABEL_GAP: così le descrizioni
+    //    di periodi vicini ma non sovrapposti non si accavallano
+    const LANE = 32, LABEL_GAP = 8, lanesEnd = [];
+    const ranges = items.filter(it => it.range);
+    ranges.forEach(it => {
+      const xa = it.x0 / 100 * width, xb = it.x1 / 100 * width, half = labelWidth(it.mk.label) / 2;
+      it.left = Math.min(xa, (xa + xb) / 2 - half);
+      it.right = Math.max(xb, (xa + xb) / 2 + half) + LABEL_GAP;
+    });
+    ranges.sort((p, q) => p.left - q.left || p.right - q.right).forEach(it => {
+      let lane = lanesEnd.findIndex(endX => endX <= it.left);
       if (lane < 0) { lane = lanesEnd.length; lanesEnd.push(0); }
-      lanesEnd[lane] = it.x1;
+      lanesEnd[lane] = it.right;
       it.lane = lane;
     });
     // 3) disegno
@@ -472,7 +493,6 @@
     });
     // 4) dove due periodi si sovrappongono la linea diventa tratteggiata,
     //    alternando i colori dei due periodi (3 px ciascuno)
-    const ranges = items.filter(it => it.range);
     for (let i = 0; i < ranges.length; i++)
       for (let j = i + 1; j < ranges.length; j++) {
         const a = ranges[i], b = ranges[j];

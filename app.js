@@ -6,7 +6,7 @@
     it: {
       name: "Italiano", title: "Home", prefs: "Preferenze", links: "Collegamenti",
       searchOn: "Cerca su {0}", calPrev: "Mese precedente", calNext: "Mese successivo", calToday: "Oggi", noHolidays: "Nessuna festività",
-      sun: "Alba {0} · tramonto {1}", yearAria: "Avanzamento dell'anno", addEvent: "Aggiungi evento", zoomIn: "Mostra da oggi a fine anno", zoomOut: "Mostra tutto l'anno",
+      sun: "Alba {0} · tramonto {1}", yearAria: "Avanzamento dell'anno", addEvent: "Aggiungi evento", zoomIn: "Mostra i prossimi {0} giorni", zoomOut: "Mostra tutto l'anno",
       daysAgo: ["{0} giorno fa", "{0} giorni fa"], today: "oggi",
       holidays: { newYear: "Capodanno", epiphany: "Epifania", liberation: "Festa della Liberazione",
         labour: "Festa dei Lavoratori", republic: "Festa della Repubblica", assumption: "Ferragosto",
@@ -16,7 +16,7 @@
     en: {
       name: "English", title: "Home", prefs: "Preferences", links: "Links",
       searchOn: "Search {0}", calPrev: "Previous month", calNext: "Next month", calToday: "Today", noHolidays: "No holidays",
-      sun: "Sunrise {0} · sunset {1}", yearAria: "Year progress", addEvent: "Add event", zoomIn: "Show from today to year end", zoomOut: "Show the whole year",
+      sun: "Sunrise {0} · sunset {1}", yearAria: "Year progress", addEvent: "Add event", zoomIn: "Show the next {0} days", zoomOut: "Show the whole year",
       daysAgo: ["{0} day ago", "{0} days ago"], today: "today",
       holidays: { newYear: "New Year's Day", epiphany: "Epiphany", liberation: "Liberation Day",
         labour: "Labour Day", republic: "Republic Day", assumption: "Assumption Day",
@@ -26,7 +26,7 @@
     fr: {
       name: "Français", title: "Accueil", prefs: "Préférences", links: "Liens",
       searchOn: "Rechercher sur {0}", calPrev: "Mois précédent", calNext: "Mois suivant", calToday: "Aujourd'hui", noHolidays: "Aucun jour férié",
-      sun: "Lever {0} · coucher {1}", yearAria: "Avancement de l'année", addEvent: "Ajouter un événement", zoomIn: "Afficher d'aujourd'hui à la fin de l'année", zoomOut: "Afficher toute l'année",
+      sun: "Lever {0} · coucher {1}", yearAria: "Avancement de l'année", addEvent: "Ajouter un événement", zoomIn: "Afficher les {0} prochains jours", zoomOut: "Afficher toute l'année",
       daysAgo: ["il y a {0} jour", "il y a {0} jours"], today: "aujourd'hui",
       holidays: { newYear: "Jour de l'An", epiphany: "Épiphanie", liberation: "Fête de la Libération",
         labour: "Fête du Travail", republic: "Fête de la République", assumption: "Assomption",
@@ -36,7 +36,7 @@
     de: {
       name: "Deutsch", title: "Startseite", prefs: "Einstellungen", links: "Links",
       searchOn: "Auf {0} suchen", calPrev: "Vorheriger Monat", calNext: "Nächster Monat", calToday: "Heute", noHolidays: "Keine Feiertage",
-      sun: "Sonnenaufgang {0} · Sonnenuntergang {1}", yearAria: "Jahresfortschritt", addEvent: "Ereignis hinzufügen", zoomIn: "Von heute bis Jahresende anzeigen", zoomOut: "Ganzes Jahr anzeigen",
+      sun: "Sonnenaufgang {0} · Sonnenuntergang {1}", yearAria: "Jahresfortschritt", addEvent: "Ereignis hinzufügen", zoomIn: "Die nächsten {0} Tage anzeigen", zoomOut: "Ganzes Jahr anzeigen",
       daysAgo: ["vor {0} Tag", "vor {0} Tagen"], today: "heute",
       holidays: { newYear: "Neujahr", epiphany: "Heilige Drei Könige", liberation: "Tag der Befreiung",
         labour: "Tag der Arbeit", republic: "Tag der Republik", assumption: "Mariä Himmelfahrt",
@@ -46,7 +46,7 @@
     es: {
       name: "Español", title: "Inicio", prefs: "Preferencias", links: "Enlaces",
       searchOn: "Buscar en {0}", calPrev: "Mes anterior", calNext: "Mes siguiente", calToday: "Hoy", noHolidays: "Sin festivos",
-      sun: "Amanecer {0} · atardecer {1}", yearAria: "Progreso del año", addEvent: "Añadir evento", zoomIn: "Mostrar de hoy a fin de año", zoomOut: "Mostrar todo el año",
+      sun: "Amanecer {0} · atardecer {1}", yearAria: "Progreso del año", addEvent: "Añadir evento", zoomIn: "Mostrar los próximos {0} días", zoomOut: "Mostrar todo el año",
       daysAgo: ["hace {0} día", "hace {0} días"], today: "hoy",
       holidays: { newYear: "Año Nuevo", epiphany: "Epifanía", liberation: "Día de la Liberación",
         labour: "Día del Trabajo", republic: "Día de la República", assumption: "Asunción",
@@ -263,7 +263,7 @@
         if (!out) occ.forEach(o => {
           if (cursor < o.start || cursor > o.end) return;
           const st = `style="--mk: ${markerColor(o.mk.color)}` + (o.lane ? `; --lane: ${o.lane}"` : `"`);
-          if (+o.end === +o.start) marks += `<i class="cal-dot" ${st} data-tip="${o.tip}"></i>`;
+          if (+o.end === +o.start) marks += `<i class="cal-dot${o.mk.milestone ? " milestone" : ""}" ${st} data-tip="${o.tip}"></i>`;
           else marks += `<i class="cal-bar${o.thin ? " thin" : ""}${sameDay(cursor, o.start) ? " s" : ""}${sameDay(cursor, o.end) ? " e" : ""}" ${st} data-tip="${o.tip}"></i>`;
         });
         const title = h ? ` title="${escapeXml(h)}"` : "";
@@ -443,18 +443,16 @@
   // diventa uno spillo rivolto verso il basso (corsia ed etichetta restano le stesse)
   const BRACE_MIN_PX = 40;
 
-  // from: primo giorno visibile (indice da 0): 0 per tutto l'anno, oggi nella vista ingrandita.
+  // win: finestra mostrata dalla linea, { start, days, idx, pos } (vedi yearWindow).
   // shift: di quanto abbassare le parentesi dei periodi (per lasciare posto alle tacche dei giorni)
-  function markersSvg(y, total, width, from, shift = 0) {
-    const pos = d => (d - from) / (total - from) * 100;  // indice del giorno → % della linea
-    const y0 = new Date(y, 0, 1), y1 = new Date(y, 11, 31);
-    // 1) calcola posizione e tipo di ogni marcatore che cade nell'anno y
+  function markersSvg(win, width, shift = 0) {
+    const last = new Date(win.start.getFullYear(), win.start.getMonth(), win.start.getDate() + win.days - 1);
+    // 1) calcola posizione e tipo di ogni marcatore che cade nella finestra
     const items = [];
-    markerOccurrences(y0, y1).forEach(({ mk, start, end }) => {
-      const vs = start < y0 ? y0 : start, ve = end > y1 ? y1 : end;
-      const d0 = dayOfYear(vs) - 1, d1 = dayOfYear(ve);   // inizio del primo giorno, fine dell'ultimo
-      if (d1 <= from) return;                             // già passato (vista ingrandita)
-      const x0 = pos(Math.max(d0, from)), x1 = pos(d1);   // i periodi in corso partono da oggi
+    markerOccurrences(win.start, last).forEach(({ mk, start, end }) => {
+      // inizio del primo giorno e fine dell'ultimo, tagliati ai bordi della finestra:
+      // i periodi in corso partono dal primo giorno visibile
+      const x0 = win.pos(Math.max(win.idx(start), 0)), x1 = win.pos(Math.min(win.idx(end) + 1, win.days));
       const range = +end !== +start;
       items.push({ mk, x0, x1, range, lane: 0, tip: range ? "" : markerTip(mk.label, start, end) });
     });
@@ -501,12 +499,17 @@
                `</g>`;
         labels += `<text class="brace-label" style="--mk: ${markerColor(mk.color)}" x="${xm}" y="${36 + off}">${escapeXml(mk.label)}</text>`;
       } else {
-        // giorno singolo: spillo con un cerchio in cima, stelo di 11 px
+        // giorno singolo: spillo con un cerchio in cima, stelo di 11 px; le milestone hanno
+        // un rombo (9 px di diagonale, un po' più grande del cerchio da 6) con la punta
+        // inferiore sullo stelo
         const stem = 11;
+        const head = mk.milestone
+          ? `<path class="flag" d="M0 ${-stem - 9} L4.5 ${-stem - 4.5} L0 ${-stem} L-4.5 ${-stem - 4.5}Z"/>`
+          : `<circle class="flag" cx="0" cy="${-stem - 2.5}" r="3"/>`;
         out += `<svg x="${x0}%" y="4.5" overflow="visible">` +
-               `<rect class="hit" x="-5" y="${-stem - 7}" width="10" height="${stem + 9}"/>` +
+               `<rect class="hit" x="-5" y="${-stem - 9}" width="10" height="${stem + 11}"/>` +
                `<line class="flag-stem" x1="0" y1="0" x2="0" y2="${-stem}"/>` +
-               `<circle class="flag" cx="0" cy="${-stem - 2.5}" r="3"/></svg></g>`;
+               head + `</svg></g>`;
       }
     });
     // 4) dove due periodi si sovrappongono la linea diventa tratteggiata,
@@ -558,7 +561,7 @@
     else if (el !== tipFor) { tipFor = el; showYearTip(el); }
   });
   calendarsEl.addEventListener("pointerleave", hideYearTip);
-  // clic (o Invio/Spazio) sul pallino di oggi: alterna anno intero e da oggi a fine anno
+  // clic (o Invio/Spazio) sul pallino di oggi: alterna anno intero e prossimi ZOOM_DAYS giorni
   function toggleYearZoom() {
     yearZoom = !yearZoom;
     renderYear(new Date());
@@ -577,7 +580,7 @@
     if (w !== yearLineW) { yearLineW = w; renderYear(new Date()); }  // eseguito dopo lo script: settings c'è già
   }).observe(document.getElementById("year-line"));
 
-  // Tacche dei giorni sotto la linea, nella vista ingrandita con al massimo 60 giorni.
+  // Tacche dei giorni sotto la linea, nella vista ingrandita.
   // Una tacca per giorno all'inizio del giorno (come gli spilli); i numeri si diradano
   // in base allo spazio: passo 1, 2, 5 o 10 (multipli: 5, 10, 15…) perché ogni numero
   // abbia almeno DAY_LABEL_PX. Il giorno 1 di ogni mese è sempre numerato, con una tacca
@@ -585,12 +588,14 @@
   // I fine settimana hanno una fascia di sfondo (centrata sulle tacche, come i numeri) che
   // resta visibile anche quando i numeri sono diradati; le festività hanno il colore delle
   // festività. Restituisce { back: fasce, da disegnare sotto la linea; front: tacche e numeri }.
-  const DAY_TICKS_MAX = 60, DAY_LABEL_PX = 16, DAY_TICKS_H = 18;
-  function dayTicksSvg(y, total, from, width, pos) {
-    const pxDay = width / (total - from);
+  const DAY_LABEL_PX = 16, DAY_TICKS_H = 18;
+  function dayTicksSvg(win, width) {
+    const pos = win.pos, total = win.days;
+    const pxDay = width / total;
     const step = [1, 2, 5, 10].find(s => s * pxDay >= DAY_LABEL_PX) || 10;
+    const s0 = win.start, dateAt = d => new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + d);
     const days = [];
-    for (let d = from; d < total; d++) days.push({ d, date: new Date(y, 0, d + 1) });
+    for (let d = 0; d < total; d++) days.push({ d, date: dateAt(d) });
     // numeri: prima i giorni 1, poi i multipli del passo che non si sovrappongono
     const placed = [];
     const fits = d => placed.every(p => Math.abs(p - d) * pxDay >= DAY_LABEL_PX);
@@ -602,12 +607,12 @@
     const labeled = new Set(placed);
     const weekend = date => date.getDay() % 6 === 0;
     // fasce: una per ogni gruppo di giorni di fine settimana consecutivi
-    const half = 50 / (total - from);          // mezzo giorno, in %
+    const half = 50 / total;                   // mezzo giorno, in %
     let back = '<g class="weekends">';
     days.forEach(({ d, date }, i) => {
       if (!weekend(date) || (i > 0 && weekend(days[i - 1].date))) return;  // solo l'inizio del gruppo
       let last = d;
-      while (last + 1 < total && weekend(new Date(y, 0, last + 2))) last++;
+      while (last + 1 < total && weekend(dateAt(last + 1))) last++;
       const a = Math.max(0, pos(d) - half), b = Math.min(100, pos(last) + half);
       back += `<rect class="weekend-band" x="${a}%" y="0" width="${b - a}%" height="27" rx="4"/>`;
     });
@@ -619,27 +624,34 @@
       const we = weekend(date) ? " weekend" : "";
       front += `<line class="day-tick${n === 1 ? " month" : ""}${we}" x1="${at}%" x2="${at}%" y1="6" y2="${6 + len}"/>`;
       if (!labeled.has(d)) return;
-      const cls = holidays(y)[key(date)] ? " holiday" : we;
+      const cls = holidays(date.getFullYear())[key(date)] ? " holiday" : we;
       front += `<text class="day-num${cls}" x="${at}%" y="${22}">${n}</text>`;
     });
     return { back, front: front + "</g>" };
   }
 
-  // Zoom: cliccando il pallino di oggi la linea mostra solo da oggi a fine anno (oggi
-  // all'estremo sinistro); un altro clic torna all'anno intero. I numeri ai lati
-  // (giorni trascorsi e rimanenti) restano quelli dell'anno.
+  // Zoom: cliccando il pallino di oggi la linea mostra i ZOOM_DAYS giorni da oggi (oggi
+  // compreso, all'estremo sinistro), anche oltre la fine dell'anno; un altro clic torna
+  // all'anno intero.
+  const ZOOM_DAYS = 40;
   let yearZoom = false;
-  // Mostra l'anno dei calendari (viewYear); la vista ingrandita mostra sempre l'anno
-  // corrente, da oggi. In un altro anno non c'è il pallino di oggi: i giorni sono tutti
-  // trascorsi (anno passato) o tutti rimanenti (anno futuro) e sopra la linea c'è l'anno.
+  // Finestra di giorni mostrata dalla linea: dal giorno start per days giorni.
+  // idx(data) = giorni da start (arrotondati: gestisce l'ora legale); pos(i) = % della linea
+  // dell'inizio del giorno i (pos(days) = 100, la fine dell'ultimo giorno).
+  function yearWindow(start, days) {
+    return { start, days, idx: d => Math.round((d - start) / 86400000), pos: i => i / days * 100 };
+  }
+  // Mostra l'anno dei calendari (viewYear); la vista ingrandita parte sempre da oggi.
+  // In un altro anno non c'è il pallino di oggi e sopra la linea c'è l'anno.
   function renderYear(now) {
     const cy = now.getFullYear();
     const y = yearZoom ? cy : viewYear(now);
     const total = new Date(y, 1, 29).getMonth() === 1 ? 366 : 365;
     const done = y < cy ? total : y > cy ? 0 : dayOfYear(now) - 1;  // giorni interamente trascorsi
     const pct = done / total * 100;
-    const from = yearZoom ? done : 0;          // primo giorno visibile
-    const pos = d => (d - from) / (total - from) * 100;
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const win = yearZoom ? yearWindow(today, ZOOM_DAYS) : yearWindow(new Date(y, 0, 1), total);
+    const pos = win.pos;
     const line = document.getElementById("year-line");
     // rombo 7×7 px con i lati leggermente incurvati verso il centro
     const DIAMOND = "M0 -3.5 Q1.25 -1.25 3.5 0 Q1.25 1.25 0 3.5 Q-1.25 1.25 -3.5 0 Q-1.25 -1.25 0 -3.5Z";
@@ -649,27 +661,25 @@
     // vista di tutto l'anno (in quella ingrandita a sinistra c'è già oggi)
     if (!yearZoom) svg += '<circle class="track-end" cx="0" cy="4.5" r="4.5"/>';
     svg += '<circle class="track-end" cx="100%" cy="4.5" r="4.5"/>';
-    for (let m = 1; m < 12; m++) {  // un puntino all'inizio di ogni mese da febbraio
-      const d = dayOfYear(new Date(y, m, 1)) - 1;
-      if (d <= from) continue;                 // mese già iniziato (vista ingrandita)
-      const at = pos(d);
+    // un rombo all'inizio di ogni mese dentro la finestra (non sul primo giorno visibile)
+    for (let m = new Date(win.start.getFullYear(), win.start.getMonth() + 1, 1); win.idx(m) < win.days; m.setMonth(m.getMonth() + 1)) {
+      const at = pos(win.idx(m));
       // SVG annidato per posizionare in percentuale una forma disegnata attorno all'origine
       svg += `<svg x="${at}%" y="4.5" overflow="visible"><path class="mark" d="${DIAMOND}"/></svg>`;
     }
-    // vista ingrandita breve: tacche dei giorni, e parentesi dei periodi più in basso
-    const ticks = yearZoom && total - from <= DAY_TICKS_MAX;
-    if (ticks) {
-      const t = dayTicksSvg(y, total, from, line.clientWidth, pos);
+    // vista ingrandita: tacche dei giorni, e parentesi dei periodi più in basso
+    if (yearZoom) {
+      const t = dayTicksSvg(win, line.clientWidth);
       svg = t.back + svg + t.front;  // fasce dei fine settimana sotto la linea
     }
-    svg += markersSvg(y, total, line.clientWidth, from, ticks ? DAY_TICKS_H : 0);
+    svg += markersSvg(win, line.clientWidth, yearZoom ? DAY_TICKS_H : 0);
     hideYearTip();  // il marcatore sotto il mouse viene ricreato
     // pallino di oggi (come quello del sole): è anche il pulsante dello zoom,
     // con un'area di clic più grande del disegno
-    const label = escapeXml(yearZoom ? T.zoomOut : T.zoomIn);
+    const label = escapeXml(yearZoom ? T.zoomOut : fmtText(T.zoomIn, ZOOM_DAYS));
     if (y === cy)
       svg += `<g class="today" tabindex="0" role="button" aria-label="${label}" aria-pressed="${yearZoom}">` +
-             `<svg x="${pos(done)}%" y="4.5" overflow="visible"><circle class="today-hit" r="11"/><circle class="dot" r="4.5"/></svg></g>`;
+             `<svg x="${pos(win.idx(today))}%" y="4.5" overflow="visible"><circle class="today-hit" r="11"/><circle class="dot" r="4.5"/></svg></g>`;
     line.innerHTML = svg;
     const caption = document.getElementById("year-caption");
     caption.textContent = y;
@@ -716,7 +726,7 @@
       { label: "Drive",    url: "https://drive.google.com/" },
       { label: "Mastodon", url: "https://mastodon.social/" }
     ],
-    markers: [],  // { from: "AAAA-MM-GG", to: "AAAA-MM-GG" | "", label, yearly, color }
+    markers: [],  // { from: "AAAA-MM-GG", to: "AAAA-MM-GG" | "", label, yearly, color, milestone (solo senza "to") }
     location: { name: "Roma", lat: 41.9028, lon: 12.4964 }  // per alba, tramonto e sole
   };
   // coordinate scritte con la virgola o il punto; null se non valide
@@ -1149,11 +1159,15 @@
         <div class="swatches" role="radiogroup" aria-label="Color">${MARKER_COLORS.map(c =>
           `<label title="${c.label}"><input type="radio" name="mk-color-${i}" value="${c.id}" data-field="color" aria-label="${c.label}"${(mk.color || "grey") === c.id ? " checked" : ""}><span style="--sw: ${c.css}"></span></label>`).join("")}</div>
         <label class="yearly"><input type="checkbox" data-field="yearly"> Every year</label>
+        <label class="yearly milestone" title="Single-day markers only: shown with a diamond"><input type="checkbox" data-field="milestone"> Milestone</label>
         ${iconBtn("trash", "del-marker", "Remove", false)}`;
       row.querySelector('[data-field="from"]').value = mk.from || "";
       row.querySelector('[data-field="to"]').value = mk.to || "";
       row.querySelector('[data-field="label"]').value = mk.label || "";
       row.querySelector('[data-field="yearly"]').checked = !!mk.yearly;
+      const ms = row.querySelector('[data-field="milestone"]');
+      ms.checked = !!mk.milestone && !mk.to;
+      ms.disabled = !!mk.to;  // milestone solo per i giorni singoli
       prefMarkers.appendChild(row);
     });
     prefsForm.querySelectorAll('input[name="theme"]').forEach(r => { r.checked = r.value === draft.theme; });
@@ -1209,6 +1223,12 @@
       return;
     }
     item[el.dataset.field] = el.dataset.field === "key" ? el.value.toLowerCase() : el.value;
+    // con una data di fine il marcatore è un periodo: niente milestone
+    if (el.dataset.field === "to") {
+      const ms = row.querySelector('[data-field="milestone"]');
+      ms.disabled = !!el.value;
+      if (el.value) ms.checked = false;
+    }
     // l'icona automatica dipende da nome e indirizzo: aggiorna l'anteprima
     const pick = row.querySelector(".icon-pick");
     if (pick) pick.innerHTML = linkIconHtml(item, row.dataset.kind);
@@ -1241,7 +1261,7 @@
       }
       case "del-search": draft.searches.splice(i, 1); break;
       case "add-link": draft.links.push({ label: "", url: "", icon: "auto" }); break;
-      case "add-marker": draft.markers.push({ from: "", to: "", label: "", yearly: false, color: "grey" }); break;
+      case "add-marker": draft.markers.push({ from: "", to: "", label: "", yearly: false, milestone: false, color: "grey" }); break;
       case "del-marker": draft.markers.splice(i, 1); break;
       case "del-link": draft.links.splice(i, 1); break;
       case "up-link": [draft.links[i - 1], draft.links[i]] = [draft.links[i], draft.links[i - 1]]; break;
@@ -1390,6 +1410,7 @@
       const mk = draft.markers[i];
       mk.label = (mk.label || "").trim();
       mk.yearly = !!mk.yearly;
+      mk.milestone = !!mk.milestone && !mk.to;  // solo per i giorni singoli
       if (!parseYMD(mk.from)) bad(row, "from", "A marker has no date.");
       if (!mk.label) bad(row, "label", "A marker has no name.");
       // date ISO: il confronto tra stringhe segue l'ordine cronologico.

@@ -253,8 +253,10 @@
         if (i >= 5) classes.push("weekend");
         const h = holidayName(cursor);
         if (h && !out) { classes.push("holiday"); monthHolidays.push([cursor.getDate(), h]); }
-        if (sameDay(cursor, today)) classes.push("today");
-        else if (cursor < today && !out) classes.push("past");
+        // oggi è evidenziato solo nel suo mese, non tra i giorni grigi di un mese vicino
+        if (out) {}
+        else if (sameDay(cursor, today)) classes.push("today");
+        else if (cursor < today) classes.push("past");
         // pallino sotto il numero per i giorni singoli, barra per i periodi
         // (con le estremità arrotondate nel primo e nell'ultimo giorno)
         let marks = "";

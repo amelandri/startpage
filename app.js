@@ -6,7 +6,7 @@
     it: {
       name: "Italiano", title: "Home", prefs: "Preferenze", links: "Collegamenti",
       searchOn: "Cerca su {0}", calPrev: "Mese precedente", calNext: "Mese successivo", calToday: "Oggi", noHolidays: "Nessuna festività",
-      sun: "Alba {0} · tramonto {1}", yearAria: "Avanzamento dell'anno", zoomIn: "Mostra da oggi a fine anno", zoomOut: "Mostra tutto l'anno",
+      sun: "Alba {0} · tramonto {1}", yearAria: "Avanzamento dell'anno", addEvent: "Aggiungi evento", zoomIn: "Mostra da oggi a fine anno", zoomOut: "Mostra tutto l'anno",
       daysAgo: ["{0} giorno fa", "{0} giorni fa"], today: "oggi",
       holidays: { newYear: "Capodanno", epiphany: "Epifania", liberation: "Festa della Liberazione",
         labour: "Festa dei Lavoratori", republic: "Festa della Repubblica", assumption: "Ferragosto",
@@ -16,7 +16,7 @@
     en: {
       name: "English", title: "Home", prefs: "Preferences", links: "Links",
       searchOn: "Search {0}", calPrev: "Previous month", calNext: "Next month", calToday: "Today", noHolidays: "No holidays",
-      sun: "Sunrise {0} · sunset {1}", yearAria: "Year progress", zoomIn: "Show from today to year end", zoomOut: "Show the whole year",
+      sun: "Sunrise {0} · sunset {1}", yearAria: "Year progress", addEvent: "Add event", zoomIn: "Show from today to year end", zoomOut: "Show the whole year",
       daysAgo: ["{0} day ago", "{0} days ago"], today: "today",
       holidays: { newYear: "New Year's Day", epiphany: "Epiphany", liberation: "Liberation Day",
         labour: "Labour Day", republic: "Republic Day", assumption: "Assumption Day",
@@ -26,7 +26,7 @@
     fr: {
       name: "Français", title: "Accueil", prefs: "Préférences", links: "Liens",
       searchOn: "Rechercher sur {0}", calPrev: "Mois précédent", calNext: "Mois suivant", calToday: "Aujourd'hui", noHolidays: "Aucun jour férié",
-      sun: "Lever {0} · coucher {1}", yearAria: "Avancement de l'année", zoomIn: "Afficher d'aujourd'hui à la fin de l'année", zoomOut: "Afficher toute l'année",
+      sun: "Lever {0} · coucher {1}", yearAria: "Avancement de l'année", addEvent: "Ajouter un événement", zoomIn: "Afficher d'aujourd'hui à la fin de l'année", zoomOut: "Afficher toute l'année",
       daysAgo: ["il y a {0} jour", "il y a {0} jours"], today: "aujourd'hui",
       holidays: { newYear: "Jour de l'An", epiphany: "Épiphanie", liberation: "Fête de la Libération",
         labour: "Fête du Travail", republic: "Fête de la République", assumption: "Assomption",
@@ -36,7 +36,7 @@
     de: {
       name: "Deutsch", title: "Startseite", prefs: "Einstellungen", links: "Links",
       searchOn: "Auf {0} suchen", calPrev: "Vorheriger Monat", calNext: "Nächster Monat", calToday: "Heute", noHolidays: "Keine Feiertage",
-      sun: "Sonnenaufgang {0} · Sonnenuntergang {1}", yearAria: "Jahresfortschritt", zoomIn: "Von heute bis Jahresende anzeigen", zoomOut: "Ganzes Jahr anzeigen",
+      sun: "Sonnenaufgang {0} · Sonnenuntergang {1}", yearAria: "Jahresfortschritt", addEvent: "Ereignis hinzufügen", zoomIn: "Von heute bis Jahresende anzeigen", zoomOut: "Ganzes Jahr anzeigen",
       daysAgo: ["vor {0} Tag", "vor {0} Tagen"], today: "heute",
       holidays: { newYear: "Neujahr", epiphany: "Heilige Drei Könige", liberation: "Tag der Befreiung",
         labour: "Tag der Arbeit", republic: "Tag der Republik", assumption: "Mariä Himmelfahrt",
@@ -46,7 +46,7 @@
     es: {
       name: "Español", title: "Inicio", prefs: "Preferencias", links: "Enlaces",
       searchOn: "Buscar en {0}", calPrev: "Mes anterior", calNext: "Mes siguiente", calToday: "Hoy", noHolidays: "Sin festivos",
-      sun: "Amanecer {0} · atardecer {1}", yearAria: "Progreso del año", zoomIn: "Mostrar de hoy a fin de año", zoomOut: "Mostrar todo el año",
+      sun: "Amanecer {0} · atardecer {1}", yearAria: "Progreso del año", addEvent: "Añadir evento", zoomIn: "Mostrar de hoy a fin de año", zoomOut: "Mostrar todo el año",
       daysAgo: ["hace {0} día", "hace {0} días"], today: "hoy",
       holidays: { newYear: "Año Nuevo", epiphany: "Epifanía", liberation: "Día de la Liberación",
         labour: "Día del Trabajo", republic: "Día de la República", assumption: "Asunción",
@@ -80,6 +80,9 @@
     const gear = document.getElementById("open-prefs");
     gear.setAttribute("aria-label", T.prefs);
     gear.title = T.prefs;
+    const add = document.getElementById("year-add");
+    add.setAttribute("aria-label", T.addEvent);
+    add.title = T.addEvent;
   }
 
   // ---------- Festività italiane ----------
@@ -639,6 +642,11 @@
     // rombo 7×7 px con i lati leggermente incurvati verso il centro
     const DIAMOND = "M0 -3.5 Q1.25 -1.25 3.5 0 Q1.25 1.25 0 3.5 Q-1.25 1.25 -3.5 0 Q-1.25 -1.25 0 -3.5Z";
     let svg = '<line class="track" x1="0" y1="4.5" x2="100%" y2="4.5"/>';
+    // pallini ai capi della linea, nel colore della linea e grandi come quello di oggi
+    // (che, se cade lì, viene disegnato sopra): alla fine sempre, all'inizio solo nella
+    // vista di tutto l'anno (in quella ingrandita a sinistra c'è già oggi)
+    if (!yearZoom) svg += '<circle class="track-end" cx="0" cy="4.5" r="4.5"/>';
+    svg += '<circle class="track-end" cx="100%" cy="4.5" r="4.5"/>';
     for (let m = 1; m < 12; m++) {  // un puntino all'inizio di ogni mese da febbraio
       const d = dayOfYear(new Date(y, m, 1)) - 1;
       if (d <= from) continue;                 // mese già iniziato (vista ingrandita)
@@ -1430,6 +1438,13 @@
   dlg.addEventListener("pointerdown", e => { pressedOnBackdrop = e.target === dlg; });
   dlg.addEventListener("click", e => { if (e.target === dlg && pressedOnBackdrop) closePrefs(false); });
   document.getElementById("open-prefs").addEventListener("click", openPrefs);
+  // "+" a destra della linea dell'anno: apre le preferenze con un marcatore nuovo già
+  // aggiunto (stessa azione di "+ Add marker", che mette anche il cursore sulla data);
+  // si salva con Save, con la solita validazione
+  document.getElementById("year-add").addEventListener("click", () => {
+    openPrefs();
+    prefsForm.querySelector('[data-action="add-marker"]').click();
+  });
 
   // ---------- Favicon: il giorno del mese ----------
   // Disegnata su canvas e usata come PNG, così funziona in tutti i browser (Safari compreso).

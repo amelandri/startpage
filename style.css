@@ -419,6 +419,7 @@ main {
    così vengono arrotondati ai pixel allo stesso modo e restano allineati */
 .year-line { display: block; height: 9px; overflow: visible; }
 .year-line .track { stroke: var(--text-4); stroke-width: 1; }
+.year-line .track-end { fill: var(--text-4); }
 .year-line .mark { fill: var(--text-4); }  /* rombo a lati appena concavi a inizio mese */
 .year-line .dot { fill: var(--today); }
 /* tacche e numeri dei giorni (vista ingrandita breve) */
@@ -462,6 +463,17 @@ main {
   font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums;
 }
 .year-row .year-line { flex: 1; }
+/* "+" a destra della linea: aggiunge un marcatore (apre le preferenze) */
+.year-add {
+  flex: none; margin-left: 14px;
+  width: 22px; height: 22px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: 50%;
+  background: var(--surface); color: var(--text-3); cursor: pointer;
+}
+.year-add:hover { color: var(--text); border-color: var(--text-4); }
+.year-add:focus-visible { outline: 2px solid var(--today); outline-offset: 2px; }
+.year-add svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 /* ---------- Pulsante preferenze ---------- */
 .gear {

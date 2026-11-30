@@ -6,7 +6,7 @@
     it: {
       name: "Italiano", title: "Home", prefs: "Preferenze", links: "Collegamenti",
       searchOn: "Cerca su {0}", calPrev: "Mese precedente", calNext: "Mese successivo", calToday: "Oggi", noHolidays: "Nessuna festività",
-      sun: "Alba {0} · tramonto {1}", year: "{0} giorni trascorsi · {1} rimanenti", yearAria: "Avanzamento dell'anno", zoomIn: "Mostra da oggi a fine anno", zoomOut: "Mostra tutto l'anno",
+      sun: "Alba {0} · tramonto {1}", yearAria: "Avanzamento dell'anno", zoomIn: "Mostra da oggi a fine anno", zoomOut: "Mostra tutto l'anno",
       daysAgo: ["{0} giorno fa", "{0} giorni fa"], today: "oggi",
       holidays: { newYear: "Capodanno", epiphany: "Epifania", liberation: "Festa della Liberazione",
         labour: "Festa dei Lavoratori", republic: "Festa della Repubblica", assumption: "Ferragosto",
@@ -16,7 +16,7 @@
     en: {
       name: "English", title: "Home", prefs: "Preferences", links: "Links",
       searchOn: "Search {0}", calPrev: "Previous month", calNext: "Next month", calToday: "Today", noHolidays: "No holidays",
-      sun: "Sunrise {0} · sunset {1}", year: "{0} days passed · {1} left", yearAria: "Year progress", zoomIn: "Show from today to year end", zoomOut: "Show the whole year",
+      sun: "Sunrise {0} · sunset {1}", yearAria: "Year progress", zoomIn: "Show from today to year end", zoomOut: "Show the whole year",
       daysAgo: ["{0} day ago", "{0} days ago"], today: "today",
       holidays: { newYear: "New Year's Day", epiphany: "Epiphany", liberation: "Liberation Day",
         labour: "Labour Day", republic: "Republic Day", assumption: "Assumption Day",
@@ -26,7 +26,7 @@
     fr: {
       name: "Français", title: "Accueil", prefs: "Préférences", links: "Liens",
       searchOn: "Rechercher sur {0}", calPrev: "Mois précédent", calNext: "Mois suivant", calToday: "Aujourd'hui", noHolidays: "Aucun jour férié",
-      sun: "Lever {0} · coucher {1}", year: "{0} jours écoulés · {1} restants", yearAria: "Avancement de l'année", zoomIn: "Afficher d'aujourd'hui à la fin de l'année", zoomOut: "Afficher toute l'année",
+      sun: "Lever {0} · coucher {1}", yearAria: "Avancement de l'année", zoomIn: "Afficher d'aujourd'hui à la fin de l'année", zoomOut: "Afficher toute l'année",
       daysAgo: ["il y a {0} jour", "il y a {0} jours"], today: "aujourd'hui",
       holidays: { newYear: "Jour de l'An", epiphany: "Épiphanie", liberation: "Fête de la Libération",
         labour: "Fête du Travail", republic: "Fête de la République", assumption: "Assomption",
@@ -36,7 +36,7 @@
     de: {
       name: "Deutsch", title: "Startseite", prefs: "Einstellungen", links: "Links",
       searchOn: "Auf {0} suchen", calPrev: "Vorheriger Monat", calNext: "Nächster Monat", calToday: "Heute", noHolidays: "Keine Feiertage",
-      sun: "Sonnenaufgang {0} · Sonnenuntergang {1}", year: "{0} Tage vergangen · {1} übrig", yearAria: "Jahresfortschritt", zoomIn: "Von heute bis Jahresende anzeigen", zoomOut: "Ganzes Jahr anzeigen",
+      sun: "Sonnenaufgang {0} · Sonnenuntergang {1}", yearAria: "Jahresfortschritt", zoomIn: "Von heute bis Jahresende anzeigen", zoomOut: "Ganzes Jahr anzeigen",
       daysAgo: ["vor {0} Tag", "vor {0} Tagen"], today: "heute",
       holidays: { newYear: "Neujahr", epiphany: "Heilige Drei Könige", liberation: "Tag der Befreiung",
         labour: "Tag der Arbeit", republic: "Tag der Republik", assumption: "Mariä Himmelfahrt",
@@ -46,7 +46,7 @@
     es: {
       name: "Español", title: "Inicio", prefs: "Preferencias", links: "Enlaces",
       searchOn: "Buscar en {0}", calPrev: "Mes anterior", calNext: "Mes siguiente", calToday: "Hoy", noHolidays: "Sin festivos",
-      sun: "Amanecer {0} · atardecer {1}", year: "{0} días pasados · {1} restantes", yearAria: "Progreso del año", zoomIn: "Mostrar de hoy a fin de año", zoomOut: "Mostrar todo el año",
+      sun: "Amanecer {0} · atardecer {1}", yearAria: "Progreso del año", zoomIn: "Mostrar de hoy a fin de año", zoomOut: "Mostrar todo el año",
       daysAgo: ["hace {0} día", "hace {0} días"], today: "hoy",
       holidays: { newYear: "Año Nuevo", epiphany: "Epifanía", liberation: "Día de la Liberación",
         labour: "Día del Trabajo", republic: "Día de la República", assumption: "Asunción",
@@ -269,7 +269,7 @@
     html += `</div>`;
     html += `<div class="holidays">` + (monthHolidays.length
       ? monthHolidays.map(([d, n]) => `<span class="chip">${d} · ${escapeXml(n)}</span>`).join("")
-      : T.noHolidays) + `</div>`;
+      : `<span class="no-holidays">${T.noHolidays}</span>`) + `</div>`;
     el.innerHTML = html;
     return el;
   }
@@ -664,9 +664,6 @@
     const caption = document.getElementById("year-caption");
     caption.textContent = y;
     caption.hidden = y === cy;
-    line.title = fmtText(T.year, done, total - done);
-    document.getElementById("year-past").textContent = done;
-    document.getElementById("year-left").textContent = total - done;
     line.setAttribute("aria-valuenow", Math.floor(pct));
   }
 

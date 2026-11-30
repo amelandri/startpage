@@ -191,13 +191,17 @@ main {
    Senza sfondo né bordo. */
 .cal-arrow {
   position: absolute; transform: translateY(-50%);
-  width: 20px; height: 44px; padding: 0;
+  width: 16px; height: 44px; padding: 0;
   display: flex; align-items: center; justify-content: center;
   border: 0; background: none; color: var(--text-3); cursor: pointer;
   border-radius: 6px;
 }
-.cal-arrow.prev { left: 5px; }   /* un po' staccate dal bordo del box */
-.cal-arrow.next { right: 5px; }
+/* centrate tra il bordo del box e i numeri: i numeri iniziano a padding (10 px) più mezza
+   colonna meno mezzo numero, con colonna = (100% - 20 px) / 7 (100% = box senza bordo);
+   il centro della freccia sta a metà di quella distanza, meno mezza freccia (8 px) */
+.cal-arrow { --arrow-x: calc((10px + (100% - 20px) / 14 - 8.5px) / 2 - 8px); }
+.cal-arrow.prev { left: var(--arrow-x); }
+.cal-arrow.next { right: var(--arrow-x); }
 .cal-arrow:hover { color: var(--text); }
 .cal-arrow:focus-visible { outline: 2px solid var(--today); outline-offset: -2px; }
 .cal-arrow svg { width: 13px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -220,7 +224,7 @@ main {
   position: relative;  /* riferimento per le frecce */
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 20px 20px 16px;
+  padding: 20px 10px 16px;  /* ai lati poco: i numeri sono già rientrati di mezza colonna */
   background: var(--surface);
   display: flex; flex-direction: column;
 }
@@ -311,15 +315,25 @@ main {
 }
 .cal-dot::before { inset: 3px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--surface); }
 
+/* subito sotto i giorni (non in fondo al box): se le festività di un mese vanno su due
+   righe, le linee divisorie dei due mesi restano comunque alla stessa altezza */
 .holidays {
-  margin-top: auto;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
   padding-top: 12px;
-  border-top: 1px solid var(--border);
+  /* linea divisoria disegnata come sfondo, rientrata come i numeri: dall'inizio dei numeri
+     della prima colonna alla fine di quelli dell'ultima (mezza colonna, 100% / 14, meno
+     mezzo numero, per lato) */
+  background: linear-gradient(var(--border), var(--border)) no-repeat center top / calc(100% - (100% / 7 - 17px)) 1px;
   font-size: 12px;
   color: var(--text-3);
   line-height: 1.7;
   min-height: 1.7em;
+  /* festività (bordo sinistro delle pill) allineate ai numeri dei giorni, alla linea e al
+     nome del mese: mezza colonna (100% / 14 delle sette colonne) meno mezzo numero.
+     A destra nessun rientro, per non mandare a capo le pill */
+  padding-left: calc(100% / 14 - 8.5px);
 }
+.no-holidays { padding: 2px 0; }
 .chip {
   display: inline-block;
   background: var(--chip-bg);
@@ -327,7 +341,7 @@ main {
   font-size: 12px;
   padding: 2px 8px;
   border-radius: 6px;
-  margin: 2px 4px 2px 0;
+  margin: 2px 0;  /* spazio orizzontale dal gap di .holidays: niente margine dopo l'ultimo */
 }
 
 /* ---------- Orologio analogico ---------- */
@@ -441,29 +455,13 @@ main {
 }
 .year-line .marker { cursor: default; }
 .year-line .marker .hit { fill: transparent; }
-/* Numeri ai due capi della linea, sulla stessa riga */
-.year-row { display: flex; align-items: center; gap: 14px; }
+.year-row { display: flex; align-items: center; }
 /* anno mostrato dalla linea quando non è quello corrente (calendari spostati) */
 .year-caption {
   position: absolute; left: 0; bottom: 100%; margin-bottom: 10px;
   font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums;
 }
 .year-row .year-line { flex: 1; }
-.year-row .brace {
-  font-family: var(--serif);
-  font-size: 20px;
-  line-height: 1;
-  color: var(--text-4);
-  margin: 0 -6px;                 /* più vicine alla linea che ai numeri */
-  transform: translateY(-1px);    /* centra il disegno della parentesi sulla linea */
-}
-.year-num {
-  flex: none;
-  font-size: 12px;
-  line-height: 1;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-}
 
 /* ---------- Pulsante preferenze ---------- */
 .gear {
